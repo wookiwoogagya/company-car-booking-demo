@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>회사차 | 예약·반납 데모</title><style>
+*{box-sizing:border-box}body{margin:0;background:#ecf2f5;color:#122c38;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 48px}header,section{background:white;border:1px solid #dbe5e9;border-radius:20px;padding:20px;margin-bottom:14px}header{background:#123946;color:#fff;border-color:#123946}h1,h2,p{margin:0}h1{font-size:2rem}h2{font-size:1.13rem;margin-bottom:10px}.tag{font-size:.8rem;letter-spacing:.09em;font-weight:700;color:#a4e8d8}header p{color:#dbefee}nav{display:flex;gap:8px;margin:16px 0}button,input,select{font:inherit}button{border:1px solid #b6cbd2;border-radius:11px;padding:9px 12px;background:white;color:#123946;cursor:pointer;min-height:44px}button:disabled{opacity:.5;cursor:not-allowed}button.active,button.primary{background:#176451;border-color:#176451;color:white;font-weight:700}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #01806d;outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{background:#eff6f4;border-radius:12px;padding:12px;overflow-wrap:anywhere}.muted{color:#385865;font-size:.94rem}.stack{display:grid;gap:10px}label{font-weight:650;display:grid;gap:4px}input,select{color:#132d39;border:1px solid #afc5cd;border-radius:9px;padding:8px;min-height:44px;width:100%}.note{font-size:.9rem}.output{min-height:1.8rem;font-weight:700;color:#176451;margin-bottom:7px}.output.err{color:#9b2c26}.trip{padding:12px 0;border-top:1px solid #d6e3e6}.trip button{margin-top:7px;margin-right:6px}.scroll{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap}th,td{padding:9px;border-bottom:1px solid #dbe5e9}th{background:#eff6f4}footer{color:#385865}.badge{display:inline-block;background:#dceee8;color:#235547;padding:2px 8px;border-radius:20px;font-size:.84rem}[hidden]{display:none!important}
+
+.cal-head,.cal-nav,.cal-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.cal-head label{display:flex;align-items:center;gap:8px}.cal-head select{width:auto}.cal-nav{margin:12px 0 8px}.cal-month{font-weight:750}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-weekday{text-align:center;font-size:.82rem;color:#385865;padding:4px 0}.cal-cell{padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.12;gap:4px;font-size:.9rem;min-height:47px}.cal-cell.is-today{border-color:#176451}.cal-cell[aria-pressed="true"]{color:white;background:#176451;border-color:#176451}.cal-marks{display:flex;gap:3px;min-height:6px}.cal-dot{width:6px;height:6px;background:var(--car);border:1px solid transparent;border-radius:50%}.cal-cell[aria-pressed="true"] .cal-dot{border-color:white}.cal-blue{--car:#3156a3}.cal-orange{--car:#ac4b13}.cal-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px;font-size:.82rem}.cal-legend span{display:inline-flex;align-items:center;gap:5px}.cal-details{margin-top:14px;border-top:1px solid #dbe5e9;padding-top:12px}.cal-day-head{margin-bottom:8px}.cal-day-head h3{margin:0;font-size:1rem}.cal-entry{border-left:4px solid var(--car);background:#f2f6fa;padding:7px 10px;border-radius:7px;overflow-wrap:anywhere;font-size:.94rem}.cal-list{display:grid;gap:6px}@media(max-width:390px){#calendar{padding:12px}.cal-grid{gap:3px}.cal-nav button{padding:6px 8px}}
+#book .grid > label:first-child{grid-column:1/-1}input{min-width:0}
+/* Keep form controls legible on the light demo surface. */
+input,select{color-scheme:only light;background-color:#fff;color:#132d39}
+input::placeholder{color:#526872;opacity:1}
+input[type=checkbox]{accent-color:#176451}
+
+#calendar .cal-saturday{color:#184ca3}
+#calendar .cal-sunday{color:#b22530}
+#calendar .cal-weekday.cal-saturday,#calendar .cal-weekday.cal-sunday{font-weight:750}
+#calendar .cal-saturday[aria-pressed="true"]{background:#eaf2ff;border-color:#184ca3}
+#calendar .cal-sunday[aria-pressed="true"]{background:#fff0f2;border-color:#b22530}
+#calendar :is(.cal-saturday,.cal-sunday)[aria-pressed="true"] .cal-dot{border-color:transparent}
+
+#demoSession{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px}
+#demoLogin .remember{display:flex;align-items:center;gap:8px;font-weight:500}
+#demoLogin .remember input{width:20px;min-height:20px}
+</style><main>
+<header><div class="tag">업무용 차량 · 가상 데이터</div><h1>회사차 예약·반납</h1><p>직원은 휴대폰에서, 관리자는 차량 이용 대장으로.</p></header>
+<section id="demoLogin" aria-labelledby="loginTitle">
+<h2 id="loginTitle">이름으로 시작</h2>
+<div id="loginForm" class="stack">
+<p class="muted">회사 계정이나 비밀번호 없이 이름만 입력하세요. 같은 이름은 같은 사용자로 구분해요.</p>
+<label>이름<input id="account" type="text" placeholder="이름을 입력하세요" maxlength="30" required autocomplete="off"></label>
+<label class="remember"><input id="remember" type="checkbox" checked>이 기기에서 자동 로그인</label>
+<p class="muted note">공용 기기라면 자동 로그인을 끄고, 사용 후 로그아웃하세요.</p>
+<button id="loginButton" type="button" class="primary" disabled>들어가기</button>
+<p id="loginStatus" class="muted note" role="status">이 문서 미리보기에서 앱 기능이 실행되지 않으면, 파일을 내려받아 PC 브라우저에서 열어 주세요.</p>
+</div>
+</section>
+<div id="demoSession" hidden><strong id="accountLabel"></strong><button type="button" id="signOut">로그아웃 · 계정 변경</button></div>
+<nav id="demoNav" hidden aria-label="역할 미리보기"><button type="button" class="active" id="driver">직원 앱</button><button type="button" id="admin">관리 시트 미리보기</button></nav>
+<p id="feedback" class="output" role="status" aria-live="polite"></p>
+<div id="app" hidden><section aria-labelledby="cars-title"><h2 id="cars-title">차량 현황</h2><div id="cars" class="grid"></div></section>
+<section id="calendar" aria-labelledby="cal-title">
+<div class="cal-head"><h2 id="cal-title">예약 캘린더</h2><label>차량 <select id="calCar"><option value="">전체 차량</option><option>아반떼 222허 5308</option><option>카니발 183하 7359</option></select></label></div>
+<div class="cal-nav"><button type="button" id="calPrev" aria-label="이전 달">‹</button><span class="cal-month" id="calMonth" aria-live="polite"></span><button type="button" id="calNext" aria-label="다음 달">›</button><button type="button" id="calToday">오늘</button></div>
+<div class="cal-grid" id="calGrid"></div>
+<div class="cal-legend"><span><i class="cal-dot cal-blue"></i>아반떼 222허 5308</span><span><i class="cal-dot cal-orange"></i>카니발 183하 7359</span></div>
+<div class="cal-details"><div class="cal-day-head"><h3 id="calDay"></h3><button type="button" id="calBook">이 날짜로 예약</button></div><div class="cal-list" id="calList"></div></div>
+</section>
+<section id="bookSection"><h2>예약하기</h2><form id="book" class="stack"><div class="grid"><label>차량<select id="car"><option>아반떼 222허 5308</option><option>카니발 183하 7359</option></select></label><label>시작일<input id="date" type="date" required></label><label>시작 시간<input id="from" type="time" value="13:00" required></label><label>반납 예정일<input id="endDate" type="date" required></label><label>반납 예정 시간<input id="to" type="time" value="14:00" required></label><label>용도<input id="purpose" value="업체 미팅" maxlength="50" required></label><label>목적지(지역)<input id="area" value="용인" maxlength="40" required></label></div><button class="primary">예약 확정</button></form><p class="note muted">며칠간 이용하려면 반납 예정일만 바꿔 주세요. 같은 차량의 예약 시간이 겹치면 저장하지 않아요.</p></section>
+<section><h2>내 예약·운행</h2><div id="trips"></div><form id="returnForm" hidden class="stack"><div class="stack"><label>반납 위치 직접 입력<input id="spot" placeholder="예: 본관 지하 2층 C17" maxlength="70" required aria-describedby="spotHelp"></label>
+<div><button type="button" id="spotImport">어따 세웠누 예시 위치 가져오기</button></div>
+<p id="spotHelp" class="muted note" aria-live="polite">직접 입력하거나 예시 위치를 불러와 수정할 수 있어요. 실제 앱과는 아직 연결되지 않았어요.</p></div><label>특이사항<input id="memo" placeholder="예: 타팀 협의자 또는 점검 내용" maxlength="120"></label><label style="display:flex;align-items:center"><input id="inspection" type="checkbox" style="width:21px;min-height:auto"> 점검 요청</label><button class="primary">반납 완료</button></form></section></div>
+<section id="ops" hidden><h2>차량 이용 대장 · 예시</h2><p class="muted" id="summary"></p><div class="scroll"><table><thead><tr><th>차량</th><th>예약 기간</th><th>수령·반납</th><th>운행자</th><th>용도 / 지역</th><th>주차위치</th><th>특이사항</th><th>상태</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+<footer>테스트 전용입니다. 예약과 입력한 이름은 이 브라우저에만 저장되며, 회사 인증이나 구글시트에 연결되지 않습니다.</footer>
+</main><script>
+const bookingStart=r=>r.date+'T'+r.from;
+const bookingEnd=r=>(r.endDate||r.date)+'T'+r.to;
+const reservationLabel=r=>r.date===(r.endDate||r.date)
+ ? r.date+' '+r.from+'–'+r.to
+ : r.date+' '+r.from+' ~ '+r.endDate+' '+r.to;
+const model={
+  conflicts:(rows,x)=>rows.some(q=>q.car===x.car&&q.status!=='취소'&&bookingStart(x)<bookingEnd(q)&&bookingStart(q)<bookingEnd(x)),
+  valid:x=>!!(x.car&&x.date&&x.endDate&&x.from&&x.to&&bookingStart(x)<bookingEnd(x)&&x.purpose.trim()&&x.area.trim()),
+  next:(row,to)=>({예약:['운행 중','취소'],'운행 중':['반납 완료']}[row.status]||[]).includes(to),
+  position:(rows,car)=>rows.filter(r=>r.car===car&&r.status==='반납 완료').sort((a,b)=>b.at-a.at)[0]?.spot||'아직 기록 없음'
+};
+</script><script>
+const $=id=>document.getElementById(id);
+const today = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
+let calSelected=today, calMonth=today.slice(0,7);
+const calVehicles=['아반떼 222허 5308','카니발 183하 7359'];
+const carClass=car=>car===calVehicles[0]?'cal-blue':'cal-orange';
+function calDate(y,m,d){return new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10);}
+function itemsFor(date){
+ const car=$('calCar').value;
+ const next=new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+ return rows.filter(r=>bookingStart(r)<next+'T00:00'&&date+'T00:00'<bookingEnd(r)&&r.status!=='취소'&&(!car||r.car===car)).sort((a,b)=>bookingStart(a).localeCompare(bookingStart(b))||a.car.localeCompare(b.car));
+}
+function dayHours(r,date){
+ const from=r.date===date?r.from:'00:00';
+ const to=(r.endDate||r.date)===date?r.to:'24:00';
+ return from==='00:00'&&to==='24:00'?'종일':from+'–'+to;
+}
+function calMove(delta){
+ const [y,m]=calMonth.split('-').map(Number);
+ calSelected=calDate(y,m+delta,1);calMonth=calSelected.slice(0,7);renderCal();
+}
+const weekendClass=i=>i===6?' cal-saturday':i===0?' cal-sunday':'';
+function renderCal(refocus=false){
+ const [y,m]=calMonth.split('-').map(Number), grid=$('calGrid');
+ $('calMonth').textContent=y+'년 '+m+'월';
+ const title=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'UTC'}).format(new Date(calSelected+'T00:00:00Z'));
+ $('calDay').textContent=title+' 예약';
+ grid.replaceChildren();
+ [...'일월화수목금토'].forEach((day,i)=>grid.append(node('div',day,'cal-weekday'+weekendClass(i))));
+ const offset=new Date(Date.UTC(y,m-1,1)).getUTCDay(), count=new Date(Date.UTC(y,m,0)).getUTCDate();
+ for(let i=0;i<offset;i++)grid.append(node('span'));
+ let focus;
+ for(let d=1;d<=count;d++){
+   const date=calDate(y,m,d), items=itemsFor(date), b=node('button',String(d),'cal-cell'+weekendClass((offset+d-1)%7)+(date===today?' is-today':''));
+   b.type='button';b.setAttribute('aria-label',m+'월 '+d+'일, 예약 '+items.length+'건'+(date===today?', 오늘':''));
+   b.setAttribute('aria-pressed',String(date===calSelected));
+   const marks=node('span',null,'cal-marks');marks.setAttribute('aria-hidden','true');
+   for(const car of calVehicles)if(items.some(r=>r.car===car))marks.append(node('i',null,'cal-dot '+carClass(car)));
+   b.append(marks);if(date===calSelected)focus=b;
+   b.onclick=()=>{calSelected=date;setBookingDate(date,true);renderCal(true);};grid.append(b);
+ }
+ const list=$('calList'), items=itemsFor(calSelected);list.replaceChildren();
+ if(!items.length)list.append(node('p','선택한 차량의 예약이 없어요.','muted'));
+ for(const r of items)list.append(node('div',dayHours(r,calSelected)+' · '+r.car+' · '+r.status+(isMine(r)?' · 내 예약':' · 다른 직원 예약'),'cal-entry '+carClass(r.car)));
+ if(refocus)focus?.focus();
+}
+$('calPrev').onclick=()=>calMove(-1);
+$('calNext').onclick=()=>calMove(1);
+$('calToday').onclick=()=>{calSelected=today;calMonth=today.slice(0,7);setBookingDate(today,true);renderCal();};
+$('calCar').onchange=()=>renderCal();
+$('calBook').onclick=()=>{
+ if($('date').value!==calSelected)setBookingDate(calSelected,true);
+ if($('calCar').value)$('car').value=$('calCar').value;
+ if($('calCar').value)$('from').focus();else $('car').focus();
+ $('bookSection').scrollIntoView({block:'nearest'});
+};
+const sample={id:1,car:'아반떼 222허 5308',date:today,from:'10:00',to:'12:00',ownerId:null,purpose:'외근',area:'이천',status:'예약'};
+const sample2={id:2,car:'카니발 183하 7359',date:today,from:'08:00',to:'09:00',ownerId:null,purpose:'물품 운반',area:'용인',status:'반납 완료',spot:'1동 B1 A07 · 가상',at:1,pick:'08:00',back:'09:00'};
+function cleanName(value){return typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';}
+function validName(name){return typeof name==='string'&&name.length>0&&name.length<=30;}
+const authKey='fleet-demo.profile.v1',rowsKey='fleet-demo.rows.v1';
+function readLocal(key){try{return localStorage.getItem(key);}catch{return null;}}
+function writeLocal(key,value){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);return true;}catch{return false;}}
+function loadRows(){try{const data=JSON.parse(readLocal(rowsKey));return Array.isArray(data)?data.filter(x=>x&&(x.ownerId===null||validName(x.ownerId))&&Number.isSafeInteger(x.id)&&calVehicles.includes(x.car)) : [sample,sample2];}catch{return [sample,sample2];}}
+const rows=loadRows();let seq=rows.reduce((m,r)=>Math.max(m,r.id+1),3),returnId;
+const restored=cleanName(readLocal(authKey));
+let currentAccount=validName(restored)?restored:null;
+const isMine=r=>currentAccount!==null&&r.ownerId===currentAccount;
+function saveRows(){writeLocal(rowsKey,JSON.stringify(rows));}
+function applySession(){
+ $('demoLogin').hidden=Boolean(currentAccount);
+ $('demoSession').hidden=!currentAccount;
+ $('demoNav').hidden=!currentAccount;
+ $('accountLabel').textContent=currentAccount?currentAccount+' 님':'';
+ $('returnForm').reset();$('returnForm').hidden=true;$('spotHelp').textContent=spotHint;returnId=null;
+ if(!currentAccount){$('book').reset();$('calCar').value='';calSelected=today;calMonth=today.slice(0,7);setBookingDate(today,true);$('app').hidden=true;$('ops').hidden=true;msg('');return;}
+ view(false);render();
+}
+$('account').oninput=()=>{$('account').setCustomValidity('');$('loginStatus').textContent='';};
+function enterByName(){
+ const field=$('account');const next=cleanName(field.value);if(!validName(next)){$('loginStatus').textContent='이름을 입력해 주세요.';field.focus();return;}
+ currentAccount=next;
+ const keep=$('remember').checked;
+ try {applySession();}
+ catch(e){
+   currentAccount=null;
+   $('demoLogin').hidden=false;$('demoSession').hidden=true;$('demoNav').hidden=true;$('app').hidden=true;$('ops').hidden=true;
+   $('loginStatus').textContent='예약 화면을 열지 못했어요. 입력한 이름은 그대로예요. 파일을 PC 브라우저에서 열어 다시 시도해 주세요.';
+   return;
+ }
+ const stored=writeLocal(authKey,keep?next:null);
+ if(keep&&!stored)msg('이 브라우저에 이름을 저장할 수 없어 이번에만 로그인했어요.',true);
+}
+$('loginButton').addEventListener('click',enterByName);
+$('account').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!$('loginButton').disabled){e.preventDefault();enterByName();}
+});
+$('signOut').onclick=()=>{
+ const prev=currentAccount;currentAccount=null;writeLocal(authKey,null);applySession();
+ if(prev)$('account').value=prev;$('account').focus();
+};
+function node(tag,value,cls){const e=document.createElement(tag);if(value!=null)e.textContent=value;if(cls)e.className=cls;return e;}
+function msg(str,err=false){$('feedback').textContent=str;$('feedback').classList.toggle('err',err);}
+let previousStart=today;
+function setBookingDate(value,resetEnd=false){
+ const end=$('endDate');
+ $('date').value=value;
+ end.min=value;
+ if(resetEnd||!end.value||end.value===previousStart||end.value<value)end.value=value;
+ previousStart=value;
+}
+$('date').onchange=()=>setBookingDate($('date').value);
+function clock(){return new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'});}
+const spotHint=$('spotHelp').textContent;
+$('spot').addEventListener('input',()=>{$('spotHelp').textContent=spotHint;});
+$('spotImport').onclick=()=>{
+ const row=rows.find(x=>x.id===returnId);
+ if(!row||!isMine(row)||!model.next(row,'반납 완료'))return;
+ if($('spot').value.trim()){
+  $('spotHelp').textContent='직접 입력한 위치는 그대로 뒀어요. 예시를 쓰려면 입력칸을 비워 주세요.';
+  return;
+ }
+ $('spot').value=row.car===calVehicles[0]?'본관 지하 2층 C17':'별관 지상 A07';
+ $('spotHelp').textContent='체험용으로 채운 위치예요. 실제 반납 위치로 고쳐서 저장해 주세요.';
+ $('spot').focus();
+};
+function change(id, action){
+ const row=rows.find(x=>x.id===id&&isMine(x));if(!row||!model.next(row,action)){msg('이미 상태가 바뀌었어요.',true);return;}
+ if(action==='운행 중'&&rows.some(x=>x.car===row.car&&x.status==='운행 중')){msg('앞 차량이 아직 반납되지 않았어요.',true);return;}
+ if(action==='반납 완료'){if(returnId!==id){$('returnForm').reset();$('spotHelp').textContent=spotHint;}returnId=id;$('returnForm').hidden=false;$('spot').focus();return;}
+ row.status=action;if(action==='운행 중')row.pick=clock();saveRows();render();msg(action==='취소'?'예약을 취소했어요.':'키 수령 시각을 기록했어요.');
+}
+function render(){
+ renderCal();
+ $('cars').replaceChildren();for(const car of ['아반떼 222허 5308','카니발 183하 7359']){const el=node('div',null,'item');el.append(node('strong',car),node('div',rows.some(x=>x.car===car&&x.status==='운행 중')?'운행 중':'운행 중 아님','badge'),node('div','마지막 반납 위치: '+model.position(rows,car),'muted'));$('cars').append(el);}
+ $('trips').replaceChildren();const own=rows.filter(isMine).slice().reverse();
+ if(!own.length)$('trips').append(node('p','예약을 추가하면 수령·반납을 해볼 수 있어요.','muted'));
+ for(const row of own){const el=node('div',null,'trip');el.append(node('strong',row.car),node('p',reservationLabel(row)+' · '+row.status+(row.spot?' · '+row.spot:''),'muted'));for(const [label,action] of (row.status==='예약'?[['키 수령','운행 중'],['예약 취소','취소']]:row.status==='운행 중'?[['반납 기록','반납 완료']]:[])){const b=node('button',label);b.type='button';b.onclick=()=>change(row.id,action);el.append(b);}$('trips').append(el);}
+ $('summary').textContent='예약 '+rows.filter(x=>x.status==='예약').length+'건 · 운행 중 '+rows.filter(x=>x.status==='운행 중').length+'건 · 점검 요청 '+rows.filter(x=>x.inspection).length+'건';
+ $('tbody').replaceChildren();for(const row of rows.slice().reverse()){const tr=node('tr');[row.car,reservationLabel(row),(row.pick||'—')+' / '+(row.back||'—'),(row.ownerId||'다른 직원 (예시)'),row.purpose+' / '+row.area,row.spot||'—',[(row.inspection?'점검 요청':''),row.memo].filter(Boolean).join(' · ')||'—',row.status].forEach(x=>tr.append(node('td',x)));$('tbody').append(tr);}
+}
+$('book').onsubmit=e=>{e.preventDefault();if(!currentAccount)return;const x=Object.fromEntries(['car','date','endDate','from','to','purpose','area'].map(k=>[k,$(k).value]));if(!model.valid(x))return msg('일정·용도·목적지를 확인하고, 반납 예정 일시를 시작 일시보다 뒤로 입력해 주세요.',true);if(model.conflicts(rows,x))return msg('같은 차량에 겹치는 예약이 있어요. 시간이나 차량을 바꿔 주세요.',true);rows.push({...x,id:seq++,ownerId:currentAccount,status:'예약'});saveRows();calSelected=x.date;calMonth=x.date.slice(0,7);if($('calCar').value && $('calCar').value!==x.car)$('calCar').value=x.car;render();msg('예약했어요. 차량 이용 대장 미리보기에도 반영됐어요.');};
+$('returnForm').onsubmit=e=>{e.preventDefault();const row=rows.find(q=>q.id===returnId);const spot=$('spot').value.trim();if(!row||!isMine(row)||!model.next(row,'반납 완료')||!spot)return msg('운행 상태와 주차 위치를 확인해 주세요.',true);Object.assign(row,{back:clock(),status:'반납 완료',at:Date.now(),spot,memo:$('memo').value.trim(),inspection:$('inspection').checked});saveRows();$('returnForm').reset();$('returnForm').hidden=true;render();msg('반납 시간과 주차 위치를 기록했어요.');};
+function view(admin){if(!currentAccount)return;$('ops').hidden=!admin;$('app').hidden=admin;$('driver').classList.toggle('active',!admin);$('admin').classList.toggle('active',admin);$('driver').setAttribute('aria-pressed',String(!admin));$('admin').setAttribute('aria-pressed',String(admin));}
+$('driver').onclick=()=>view(false);$('admin').onclick=()=>view(true);setBookingDate(today,true);applySession();$('loginStatus').textContent='';$('loginButton').disabled=false;
+</script></html>
